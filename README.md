@@ -1,42 +1,48 @@
 # Research Board
 
-Research Board 是一套可单独复制的实验报告 Skill，也可以作为命令行工具使用。Agent 提交阶段指标、图表和解释，工具保存每次更新，并生成可以离线打开、回看历史的交互网页。用已有的实验输出即可开始，无需接入训练代码或数据库。
+**English** · [简体中文](README.zh-CN.md)
 
-Research Board is a portable agent skill and CLI for turning experiment updates into interactive, offline reports with version history.
+Research Board turns experiment updates into a **single interactive HTML report** you can open offline. Use it as a portable agent skill or a command-line tool. Each update adds a revision, so you can revisit the charts, metrics, and reasoning behind an earlier decision.
 
-## 运行示例
+Start with the data your experiments already produce. You don't need to change your training code, set up a database, or keep a server running.
 
-需要 Python 3.10+ 和现代浏览器。运行时只用 Python 标准库。下列命令适用于 Windows，macOS 和 Linux 将 `py -X utf8` 换成 `python3 -X utf8`。
+![A simulated experiment comparing three learning rate schedules, with accuracy curves, key metrics, and a progress timeline](docs/demo-overview.png)
+
+## Quick start
+
+You'll need **Python 3.10+** and a modern browser. The Python runtime uses only the standard library. Run the commands below from the repository root. On macOS and Linux, replace `py -X utf8` with `python3 -X utf8`.
 
 ```sh
 py -X utf8 examples/demo.py
 ```
 
-用浏览器打开 `out/demo/index.html`。示例用固定随机种子生成三种学习率策略的模拟曲线。在「进展记录」中点击「回看此版本」，查看当时的指标、图表和解释。页面支持下载内置图表，以及导出完整网页或 JSON。
+Open `out/demo/index.html` in your browser. The demo uses a fixed random seed to simulate three learning rate schedules. Select **进展记录** (History) → **回看此版本** (View revision) to see the report at an earlier stage. You can download built-in charts as PNGs or export the full report as HTML or JSON.
 
-![模拟学习率实验报告，展示三种策略的准确率曲线、关键指标和进展记录](docs/demo-overview.png)
+The viewer controls and detailed reference guides are currently in Chinese. You can write report titles, labels, and observations in English or Chinese.
 
-## 在自己的项目里使用
+## Use it with an agent
 
-**作为 Skill**，把 [`skills/research-board`](skills/research-board) 整个目录复制到 Agent 的技能目录，也可以让 Agent 直接读取 [`SKILL.md`](skills/research-board/SKILL.md) 并按其中的命令更新报告。
+Copy the entire [`skills/research-board`](skills/research-board) directory into your agent's skills directory. Alternatively, ask the agent to read [`SKILL.md`](skills/research-board/SKILL.md) directly. Try this prompt:
 
-> 用 research-board 跟踪这次消融实验，把报告放到 reports/ablation。每轮结束更新同一张对照图，写清假设、结果、证据出处和下一步。没有真实数据时只记录进展。
+> Use research-board to track this ablation study in `reports/ablation`. After each run, update the same comparison chart. Record the hypothesis, result, evidence source, and next step. If measurements aren't available yet, log progress only.
 
-**作为 CLI**，先将下面的演示数据保存到 `step.json`。
+## Publish an update from the CLI
+
+Save this simulated example as `step.json` in UTF-8:
 
 ```json
 {
   "key": "run-1",
-  "title": "特征消融",
-  "label": "模拟数据",
-  "message": "完成首轮对照",
+  "title": "Feature ablation",
+  "label": "Simulated data",
+  "message": "Completed the first comparison",
   "blocks": [{
     "id": "scores",
     "type": "bar",
-    "title": "验证准确率",
+    "title": "Validation accuracy",
     "unit": "%",
-    "x": ["基线", "去掉特征 A"],
-    "series": {"验证集": [86.2, 84.1]}
+    "x": ["Baseline", "Without feature A"],
+    "series": {"Validation set": [86.2, 84.1]}
   }]
 }
 ```
@@ -46,23 +52,40 @@ py -X utf8 skills/research-board/scripts/board.py update out/study step.json
 py -X utf8 skills/research-board/scripts/board.py inspect out/study
 ```
 
-打开 `out/study/index.html`。再次更新时为新事件换一个 `key`，沿用 `scores` 更新同一张图。需要实时预览时，执行 `py -X utf8 skills/research-board/scripts/board.py serve out/study --port 8765`，打开 `http://127.0.0.1:8765/`，用 Ctrl+C 停止。
+Open `out/study/index.html`. For the next run, change the event `key` and keep the block ID `scores` to replace the chart. If you retry the same update, reuse its key and identical contents to avoid a duplicate revision. Blocks you omit stay in the report.
 
-每个报告使用独立目录。`board.json` 和可重新生成的 `index.html` 都保存完整历史，分享前请核对所有版本中的数据和路径。工具按单机、阶段性更新设计，报告数据上限为 32 MiB。[输入协议和图表示例](skills/research-board/references/protocol.md)
+For a live preview, run the following command, open `http://127.0.0.1:8765/`, and press Ctrl+C when you're done:
 
-## 自定义交互组件
+```sh
+py -X utf8 skills/research-board/scripts/board.py serve out/study --port 8765
+```
+
+Use one directory per report. Both `board.json` and the HTML generated from it contain **the full revision history**. Check every revision for sensitive data and local paths before sharing. The journal has a 32 MiB limit, so aggregate high-frequency measurements before publishing milestones.
+
+## Customize charts
+
+| If you need… | Use |
+| --- | --- |
+| A quick comparison or training curve | `line`, `bar`, or `scatter` with named data series |
+| Multiple axes, heatmaps, annotations, or zoom | `chart` with a declarative ECharts `option` |
+| Custom controls, drawing code, or linked views | `component` with HTML, CSS, JavaScript, and data |
+| A figure from an existing plotting tool | `image` with a local PNG, JPEG, WebP, or SVG |
+
+Try the linked components demo:
 
 ```sh
 py -X utf8 skills/research-board/scripts/demo_components.py out/interactive
 ```
 
-打开 `out/interactive/index.html`，拖动延迟预算或点选散点，查看 Canvas 前沿图、SVG 候选排名和 ECharts 复验曲线的联动。示例全程使用固定种子生成的模拟数据。
+Open `out/interactive/index.html`. Adjust the latency budget or select a point in the Canvas plot. The SVG ranking and ECharts curves update together. The demo uses simulated data from a fixed seed.
 
-`component` 接受 HTML、CSS、JavaScript 和数据。`--assets` 指定引用组件文件的本地根目录。只有对自己编写或审查过的可信脚本，才为 `update` 和 `render` 加上 `--allow-components`。只要历史含组件，后续更新或重建仍需显式授权。
+**Run only trusted components.** Python validates and packages the inputs. The browser runs the JavaScript when it displays a component. Set `--assets` to the directory containing your local files. Pass `--allow-components` to `update` and `render` only after reviewing the code. This flag remains required if any prior revision contains a component.
 
-Python 负责校验输入和打包，浏览器打开报告时会执行组件。组件运行在独立的沙箱 iframe 中，通过显式通道交换联动事件。浏览器隔离没有单独的 CPU 或内存配额。请只打开来源可信的组件报告，分享时告知接收方页面会执行脚本。[组件接口、信任边界与示例](skills/research-board/references/components.md)
+Each component runs in a sandboxed iframe and can exchange events over an explicit channel. The sandbox does not impose separate CPU or memory limits. Tell recipients when a report contains executable code.
 
-## 验证与打包
+[Input format and chart examples](skills/research-board/references/protocol.md) · [Component API and security boundaries](skills/research-board/references/components.md)
+
+## Test and package
 
 ```sh
 py -X utf8 -m unittest discover -s tests -v
@@ -70,10 +93,18 @@ py -X utf8 package_skill.py
 py -X utf8 -m zipfile -t dist/research-board.zip
 ```
 
-GitHub Actions 使用 Python 3.10 运行标准库测试并验证 Skill ZIP。若要检查离线交互、实时预览和组件联动，请在 Node.js 能加载 Playwright 且已安装 Chromium 的环境中先运行基础示例，再分别运行 `node tests/viewer.cjs`、`node tests/live.cjs` 和 `node tests/components.cjs`。
+GitHub Actions runs the standard-library tests on Python 3.10 and verifies the archive. To test browser interactions, install Playwright and Chromium for Node.js, run the quick-start demo, then run:
 
-`dist/research-board.zip` 只打包 Skill 及其许可证，可解压到 Agent 的技能目录。生成的报告、ZIP 和本地研究输入应保留在 Git 提交之外。
+```sh
+node tests/viewer.cjs
+node tests/live.cjs
+node tests/components.cjs
+```
 
-## 许可证
+Extract `dist/research-board.zip` into your agent's skills directory. The archive contains the skill and its licenses. Keep generated reports, archives, and local research inputs out of Git.
 
-Research Board 原创代码采用 [MIT 许可证](LICENSE)。内置的 Apache ECharts 6.1.0 来自 `echarts@6.1.0` 的 `dist/echarts.min.js`，采用 Apache License 2.0。ECharts 包含按 BSD 3-Clause 授权的 d3 代码。源码、Skill ZIP 和离线报告均保留对应的第三方声明。[ECharts 许可证](skills/research-board/assets/ECHARTS-LICENSE.txt) · [ECharts NOTICE](skills/research-board/assets/ECHARTS-NOTICE.txt) · [d3 许可证](skills/research-board/assets/LICENSE-d3.txt)
+## License
+
+Original Research Board code is available under the [MIT License](LICENSE). The bundled `dist/echarts.min.js` from `echarts@6.1.0` is licensed under Apache 2.0 and includes d3 code under BSD 3-Clause. The source, skill archive, and exported HTML retain the relevant notices.
+
+[ECharts license](skills/research-board/assets/ECHARTS-LICENSE.txt) · [ECharts NOTICE](skills/research-board/assets/ECHARTS-NOTICE.txt) · [d3 license](skills/research-board/assets/LICENSE-d3.txt)
