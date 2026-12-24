@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="board-version" content="">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src @@HASHES@@; img-src data:; style-src 'unsafe-inline'; connect-src 'self'; frame-src 'none'; worker-src 'none'; script-src-attr 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>Research Board</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='0' y='0' width='32' height='32' rx='8' fill='%235d51e7'/%3E%3Cpath fill='white' d='M6 21 13 7h5l-7 14zm8 4 7-14h5l-7 14z'/%3E%3C/svg%3E">
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap toolbar">
+  <div class="brand"><svg viewBox="0 0 34 34" width="33" height="33" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#5d51e7"/><path d="M5.5 23 14 6.5h5.3L11 23z" fill="white"/><path d="M14.5 27.5 23 11h5.3L20 27.5z" fill="#c9c6ff"/></svg>Research Board</div>
+  <nav aria-label="报告视图">
+   <button data-view="overview"><i data-icon="grid"></i>实验概览</button>
+   <button data-view="charts"><i data-icon="graph"></i>图表<span class="count" id="fig-count"></span></button>
+   <button data-view="history"><i data-icon="time"></i>进展记录<span class="count" id="history-count"></span></button>
+  </nav>
+  <div class="tools">
+   <span id="connection" hidden></span>
+   <div class="export"><button id="export" aria-haspopup="true" aria-expanded="false"><i data-icon="download"></i>导出<span class="wide">报告</span><i data-icon="down"></i></button>
+    <div class="menu" id="menu" hidden>
+     <button data-action="html"><i data-icon="file"></i>离线网页 (.html)</button>
+     <button data-action="json"><i data-icon="braces"></i>完整记录 (.json)</button>
+     <button data-action="print"><i data-icon="printer"></i>打印当前视图</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div id="back" hidden><span id="version"></span><button id="latest">返回最新版本 <i data-icon="right"></i></button></div>
+ <div id="intro"></div>
+ <div id="content"></div>
+</main>
+<footer class="wrap"><span>Research Board</span><span id="footer-meta"></span></footer>
+<dialog id="zoom" aria-labelledby="zoom-title"><div class="panel-head"><h2 id="zoom-title"></h2><button aria-label="关闭" id="close" class="icon"><i data-icon="close"></i></button></div><div id="zoom-body"></div></dialog>
+<div id="snack" role="status" hidden></div>
+<noscript>请在支持 JavaScript 的浏览器中打开此报告。</noscript>
+<script id="journal" type="application/json">@@DATA@@</script>
+<script id="rb-runner" type="text/plain">@@RUNNER@@</script>
+<script id="rb-echarts">@@ECHARTS@@</script>
+<!-- @@LICENSES@@ -->
+<script>@@APP@@</script>
+</body>
+</html>

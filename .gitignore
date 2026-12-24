@@ -1,0 +1,31 @@
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+/.ruff_cache/
+/.mypy_cache/
+/.venv/
+node_modules/
+
+# Generated reports and local research inputs
+/out/
+/dist/
+/reports/
+/data/
+/datasets/
+/results/
+board.json
+.board.lock
+/step.json
+/update.json
+
+# Local configuration and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+.DS_Store
+Thumbs.db

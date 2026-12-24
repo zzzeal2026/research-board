@@ -1,0 +1,29 @@
+name: Verify
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.10'
+      - name: Run standard library tests
+        run: python -X utf8 -m unittest discover -s tests -v
+      - name: Verify licenses and Skill archive
+        run: |
+          cmp LICENSE skills/research-board/LICENSE
+          python -X utf8 package_skill.py
+          python -m zipfile -t dist/research-board.zip
+          for license in LICENSE assets/ECHARTS-LICENSE.txt assets/ECHARTS-NOTICE.txt assets/LICENSE-d3.txt; do
+            unzip -p dist/research-board.zip "research-board/$license" | cmp - "skills/research-board/$license"
+          done

@@ -1,0 +1,7 @@
+<div class="filters">
+  <label for="budget">延迟上限 <b><output id="ms"></output> ms</b></label>
+  <input id="budget" type="range" min="10" max="110" step="1" aria-label="P95 延迟上限（毫秒）">
+  <button id="best" type="button">选择最高分</button>
+</div>
+<div class="legend"><div id="families"></div><span id="match" aria-live="polite"></span></div>
+<div class="plane"><canvas aria-label="模型准确率与延迟散点图，可从排名中选择配置"></canvas><div id="tip" hidden></div></div>
