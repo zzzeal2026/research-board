@@ -20,6 +20,8 @@ Open `out/demo/index.html` in your browser. The demo uses a fixed random seed to
 
 The viewer controls and detailed reference guides are currently in Chinese. You can write report titles, labels, and observations in English or Chinese.
 
+To explore the standalone [task event timeline](examples/long-task-progress.html), open the HTML file locally and select **模拟下一事件** (Simulate next event). The Chinese-language demo shows simulated events newest first and runs entirely in the browser.
+
 ## Use it with an agent
 
 Copy the entire [`skills/research-board`](skills/research-board) directory into your agent's skills directory. Alternatively, ask the agent to read [`SKILL.md`](skills/research-board/SKILL.md) directly. Try this prompt:

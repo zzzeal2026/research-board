@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>任务事件流 · Research Board 示例</title>
+  <style>
+    html {
+      color-scheme: light dark;
+      background: light-dark(#eef3f1, #121719);
+    }
+    body {
+      margin: 0;
+      padding: clamp(12px, 4vw, 32px);
+    }
+  </style>
+</head>
+<body>
+<section id="long-task-event-stream" aria-labelledby="long-task-event-title">
+  <header class="stream-header">
+    <div>
+      <p class="stream-label">任务事件流</p>
+      <h2 id="long-task-event-title">修复导出错误并验证</h2>
+    </div>
+    <span class="demo-label">模拟演示</span>
+  </header>
+  <div class="stream-toolbar">
+    <p class="stream-date"><time datetime="2026-12-30">12 月 30 日</time> · 北京时间</p>
+    <button type="button" class="stream-action" data-next>
+      <span data-action-label>模拟下一事件</span><span aria-hidden="true">→</span>
+    </button>
+  </div>
+  <ol data-stream aria-label="任务事件，最新在前" aria-live="polite" aria-relevant="additions"></ol>
+  <template data-event>
+    <li class="event">
+      <span class="event-node" aria-hidden="true"></span>
+      <div class="event-body">
+        <div class="event-meta">
+          <time></time>
+          <span class="event-source"></span>
+        </div>
+        <h3 class="event-title"></h3>
+        <p class="event-detail"></p>
+      </div>
+    </li>
+  </template>
+</section>
+<style>
+  #long-task-event-stream {
+    --panel-bg: light-dark(#f7faf9, #171e20);
+    --panel-paper: light-dark(#fff, #242e30);
+    --panel-ink: light-dark(#172c2a, #e9f4f0);
+    --panel-muted: light-dark(#506662, #adc0ba);
+    --panel-line: light-dark(#d8e4df, #3c4d47);
+    --panel-accent: light-dark(#146454, #87dbc3);
+    --panel-accent-bg: light-dark(#e3f2eb, #29453c);
+    --panel-action-hover: light-dark(#124f43, #a6efd9);
+    --panel-button-ink: light-dark(#fff, #102b24);
+    --panel-attention: light-dark(#915212, #f2bc7e);
+    --panel-attention-bg: light-dark(#fbefe1, #433022);
+    box-sizing: border-box;
+    max-width: 760px;
+    margin-inline: auto;
+    padding: clamp(17px, 4.7vw, 34px);
+    border: 1px solid var(--panel-line);
+    border-radius: 18px;
+    background: var(--panel-bg);
+    color: var(--panel-ink);
+    font: 400 14px / 1.5 Geist, "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  }
+  #long-task-event-stream :is(h2, h3, p) {
+    margin: 0;
+  }
+  #long-task-event-stream :is(.stream-header, .stream-toolbar) {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+  }
+  #long-task-event-stream .stream-header {
+    align-items: flex-start;
+  }
+  #long-task-event-stream .stream-label {
+    margin-bottom: 4px;
+    color: var(--panel-accent);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #long-task-event-stream h2 {
+    color: var(--panel-ink);
+    font-size: clamp(22px, 4.6vw, 30px);
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  #long-task-event-stream .demo-label {
+    padding: 3px 9px;
+    border: 1px solid var(--panel-line);
+    border-radius: 999px;
+    color: var(--panel-muted);
+    font-size: 12px;
+  }
+  #long-task-event-stream .stream-toolbar {
+    align-items: center;
+    margin-top: 19px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--panel-line);
+  }
+  #long-task-event-stream :is(.stream-date, .event-meta) {
+    color: var(--panel-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  #long-task-event-stream .stream-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 6px 11px 6px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--panel-accent);
+    color: var(--panel-button-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #long-task-event-stream .stream-action:hover {
+    background: var(--panel-action-hover);
+  }
+  #long-task-event-stream .stream-action:focus-visible {
+    outline: 2px solid var(--panel-accent);
+    outline-offset: 3px;
+  }
+  #long-task-event-stream ol {
+    list-style: none;
+    margin: 15px 0 0;
+    padding: 0;
+  }
+  #long-task-event-stream .event {
+    position: relative;
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 9px;
+    padding-bottom: 4px;
+  }
+  #long-task-event-stream .event:last-child {
+    padding-bottom: 0;
+  }
+  #long-task-event-stream .event:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 24px;
+    bottom: -24px;
+    left: 9px;
+    width: 2px;
+    background: var(--panel-line);
+  }
+  #long-task-event-stream .event-node {
+    box-sizing: border-box;
+    z-index: 1;
+    justify-self: center;
+    width: 10px;
+    height: 10px;
+    margin-top: 19px;
+    border: 2px solid var(--panel-muted);
+    border-radius: 50%;
+    background: var(--panel-bg);
+  }
+  #long-task-event-stream .event-body {
+    min-width: 0;
+    padding: 10px 12px 12px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    overflow-wrap: anywhere;
+  }
+  #long-task-event-stream .event:first-child .event-body {
+    border-color: var(--panel-line);
+    background: var(--panel-paper);
+  }
+  #long-task-event-stream :is(.event:first-child, .event[data-tone="done"]) .event-node {
+    border-color: var(--panel-accent);
+    background: var(--panel-accent);
+  }
+  #long-task-event-stream .event:first-child .event-node {
+    box-shadow: 0 0 0 4px var(--panel-accent-bg);
+  }
+  #long-task-event-stream .event[data-tone="attention"] .event-node {
+    border-color: var(--panel-attention);
+    background: var(--panel-attention);
+  }
+  #long-task-event-stream .event[data-tone="attention"]:first-child .event-node {
+    box-shadow: 0 0 0 4px var(--panel-attention-bg);
+  }
+  #long-task-event-stream .event-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin-bottom: 3px;
+  }
+  #long-task-event-stream .event-meta time {
+    font-family: "IBM Plex Mono", Consolas, monospace;
+    letter-spacing: .02em;
+  }
+  #long-task-event-stream .event:first-child .event-meta time {
+    color: var(--panel-accent);
+    font-weight: 600;
+  }
+  #long-task-event-stream .event-title {
+    color: var(--panel-ink);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+  #long-task-event-stream .event:first-child .event-title {
+    font-weight: 650;
+  }
+  #long-task-event-stream .event-detail {
+    margin-top: 4px;
+    color: var(--panel-muted);
+    font-size: 13px;
+  }
+  @media (pointer: coarse) {
+    #long-task-event-stream .stream-action { min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #long-task-event-stream .event.is-new .event-body {
+      animation: stream-arrival 180ms ease-out;
+    }
+    @keyframes stream-arrival {
+      from { opacity: .5; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+</style>
+<script>
+(() => {
+  const root = document.getElementById("long-task-event-stream");
+  const stream = root.querySelector("[data-stream]");
+  const template = root.querySelector("[data-event]");
+  const next = root.querySelector("[data-next]");
+  const actionLabel = next.querySelector("[data-action-label]");
+  const initialCount = 4;
+  const events = [
+    { time: "14:23:51", source: "模型", title: "开始排查导出错误" },
+    { time: "14:25:38", source: "模型", title: "导出修复已写入", detail: "下一步运行回归测试。" },
+    { time: "14:25:44", source: "执行端", title: "回归测试已启动" },
+    { time: "14:26:24", source: "测试框架", title: "已完成 126 / 300 项回归测试" },
+    { time: "14:27:54", source: "采集器", title: "等待测试命令返回", detail: "90 秒未收到新输出。最近确认已完成 126 / 300 项。" },
+    { time: "14:28:10", source: "执行端", title: "等待测试环境授权", detail: "请在授权提示中选择是否允许访问。", tone: "attention" },
+    { time: "14:28:25", source: "执行端", title: "已获得授权，恢复验证" },
+    { time: "14:29:16", source: "测试框架", title: "300 项回归测试全部通过" },
+    { time: "14:29:30", source: "模型", title: "任务已完成", detail: "验证报告已生成。", tone: "done" }
+  ];
+  let nextIndex = initialCount;
+
+  function prependEvent(event, isNew = false) {
+    const row = template.content.firstElementChild.cloneNode(true);
+    const stamp = row.querySelector(".event-meta time");
+    stamp.dateTime = "2026-12-30T" + event.time + "+08:00";
+    stamp.textContent = event.time;
+    row.querySelector(".event-title").textContent = event.title;
+    row.querySelector(".event-source").textContent = event.source;
+    const detail = row.querySelector(".event-detail");
+    if (event.detail) {
+      detail.textContent = event.detail;
+    } else {
+      detail.remove();
+    }
+    if (event.tone) row.dataset.tone = event.tone;
+    if (isNew) row.classList.add("is-new");
+    stream.prepend(row);
+  }
+
+  function start() {
+    stream.replaceChildren();
+    for (const event of events.slice(0, initialCount)) prependEvent(event);
+    nextIndex = initialCount;
+    actionLabel.textContent = "模拟下一事件";
+  }
+
+  next.addEventListener("click", () => {
+    if (nextIndex === events.length) {
+      start();
+      return;
+    }
+    prependEvent(events[nextIndex], true);
+    nextIndex += 1;
+    if (nextIndex === events.length) actionLabel.textContent = "重播演示";
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>
